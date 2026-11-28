@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SAKERS MY COACH - 참여형 스마트 관람 서비스</title>
+  <style>
+    :root {
+      --primary: #D5001C; /* 세이커스 레드 */
+      --primary-dark: #9E0014;
+      --bg-dark: #111317;
+      --card-bg: #1C1F26;
+      --card-border: #2C313C;
+      --text-main: #FFFFFF;
+      --text-sub: #A0A8B8;
+      --accent-gold: #FFB800;
+      --accent-green: #00C853;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", sans-serif;
+    }
+
+    body {
+      background-color: #08090B;
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    /* 모바일 앱 프레임 */
+    .app-container {
+      width: 100%;
+      max-width: 480px;
+      background-color: var(--bg-dark);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: 0 0 30px rgba(0,0,0,0.8);
+    }
+
+    /* 상단 헤더 */
+    header {
+      background: linear-gradient(135deg, #1A1D24 0%, #111317 100%);
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--card-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo {
+      font-weight: 900;
+      font-size: 18px;
+      letter-spacing: -0.5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .logo span {
+      color: var(--primary);
+    }
+
+    .badge-live {
+      background-color: var(--primary);
+      color: white;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 12px;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { opacity: 1; }
+      50% { opacity: 0.6; }
+      100% { opacity: 1; }
+    }
+
+    /* 메인 콘텐츠 영역 */
+    main {
+      flex: 1;
+      padding: 20px;
+      padding-bottom: 90px;
+    }
+
+    .screen {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 전광판 스타일 상황 카드 */
+    .scoreboard {
+      background: linear-gradient(180deg, #252932 0%, #1A1D24 100%);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .quarter-info {
+      color: var(--accent-gold);
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      letter-spacing: 0.5px;
+    }
+
+    .score-row {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .team {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .team-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .team-name.sakers {
+      color: var(--primary);
+    }
+
+    .score {
+      font-size: 34px;
+      font-weight: 900;
+    }
+
+    .vs {
+      font-size: 14px;
+      color: var(--text-sub);
+      font-weight: 700;
+    }
+
+    .situation-desc {
+      background-color: rgba(0, 0, 0, 0.35);
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      line-height: 1.5;
+      color: #E2E8F0;
+      text-align: left;
+    }
+
+    /* 섹션 타이틀 */
+    .section-title {
+      font-size: 17px;
+      font-weight: 800;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* 작전 선택 버튼 */
+    .tactic-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tactic-btn {
+      background-color: var(--card-bg);
+      border: 1.5px solid var(--card-border);
+      border-radius: 14px;
+      padding: 16px;
+      text-align: left;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .tactic-btn:hover, .tactic-btn:active {
+      border-color: var(--primary);
+      background-color: #242832;
+      transform: scale(0.99);
+    }
+
+    .tactic-tag {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--primary);
+      text-transform: uppercase;
+    }
+
+    .tactic-title {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .tactic-sub {
+      font-size: 13px;
+      color: var(--text-sub);
+      line-height: 1.4;
+    }
+
+    /* 결과 비교 화면 */
+    .compare-box {
+      background-color: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .compare-label {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-bottom: 4px;
+    }
+
+    .compare-choice {
+      font-size: 16px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .match-banner {
+      padding: 14px;
+      border-radius: 12px;
+      font-weight: 800;
+      text-align: center;
+      margin-bottom: 16px;
+      font-size: 15px;
+    }
+
+    .match-success {
+      background-color: rgba(0, 200, 83, 0.15);
+      border: 1px solid var(--accent-green);
+      color: var(--accent-green);
+    }
+
+    .match-diff {
+      background-color: rgba(255, 184, 0, 0.15);
+      border: 1px solid var(--accent-gold);
+      color: var(--accent-gold);
+    }
+
+    .analysis-text {
+      font-size: 14px;
+      line-height: 1.6;
+      color: #D1D5DB;
+    }
+
+    /* 공통 CTA 버튼 */
+    .btn-primary {
+      width: 100%;
+      background-color: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      padding: 16px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 16px;
+      transition: background 0.2s;
+    }
+
+    .btn-primary:active {
+      background-color: var(--primary-dark);
+    }
+
+    /* 프로필 및 랭킹 카드 */
+    .profile-card {
+      background: linear-gradient(135deg, #2A1215 0%, #1C1F26 100%);
+      border: 1px solid var(--primary);
+      border-radius: 16px;
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .coach-type-badge {
+      display: inline-block;
+      background-color: var(--primary);
+      color: white;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 20px;
+      margin-bottom: 8px;
+    }
+
+    .coach-type-title {
+      font-size: 22px;
+      font-weight: 900;
+      margin-bottom: 8px;
+    }
+
+    .coach-type-desc {
+      font-size: 13px;
+      color: var(--text-sub);
+      line-height: 1.5;
+    }
+
+    .stat-bar-group {
+      margin-top: 16px;
+      text-align: left;
+    }
+
+    .stat-item {
+      margin-bottom: 12px;
+    }
+
+    .stat-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    .bar-bg {
+      height: 8px;
+      background-color: #2C313C;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background-color: var(--primary);
+      border-radius: 4px;
+      transition: width 0.5s ease;
+    }
+
+    .ranking-list {
+      background-color: var(--card-bg);
+      border-radius: 14px;
+      padding: 16px;
+      border: 1px solid var(--card-border);
+    }
+
+    .rank-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid #2A2E38;
+      font-size: 14px;
+    }
+
+    .rank-item:last-child {
+      border-bottom: none;
+    }
+
+    .rank-num {
+      font-weight: 900;
+      width: 28px;
+      color: var(--accent-gold);
+    }
+
+    .rank-me {
+      background-color: rgba(213, 0, 28, 0.15);
+      padding: 10px 8px;
+      border-radius: 8px;
+      font-weight: 700;
+    }
+
+    /* 하단 탭 네비게이션 */
+    nav {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      max-width: 480px;
+      background-color: #16181D;
+      border-top: 1px solid var(--card-border);
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 0;
+      z-index: 100;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--text-sub);
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      color: var(--primary);
+    }
+
+    .nav-icon {
+      font-size: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- 상단 헤더 -->
+    <header>
+      <div class="logo">🏀 <span>SAKERS</span> MY COACH</div>
+      <div class="badge-live">LIVE 전술 참여중</div>
+    </header>
+
+    <!-- 메인 영역 -->
+    <main>
+      <!-- 화면 1: 상황 & 작전 선택 -->
+      <div id="screen-play" class="screen active">
+        <div class="scoreboard">
+          <div class="quarter-info" id="q-info">4쿼터 종료 30초 전 · 작전 상황 1/3</div>
+          <div class="score-row">
+            <div class="team">
+              <div class="team-name sakers">창원 LG 세이커스</div>
+              <div class="score" id="score-lg">78</div>
+            </div>
+            <div class="vs">VS</div>
+            <div class="team">
+              <div class="team-name" id="opp-name">상대팀</div>
+              <div class="score" id="score-opp">80</div>
+            </div>
+          </div>
+          <div class="situation-desc" id="sit-desc">
+            상황 설명 로딩 중...
+          </div>
+        </div>
+
+        <div class="section-title">📋 감독님, 어떤 작전을 지시하시겠습니까?</div>
+        <div class="tactic-list" id="tactic-options">
+          <!-- JS로 선택지 동적 생성 -->
+        </div>
+      </div>
+
+      <!-- 화면 2: 실제 감독 선택과 비교 -->
+      <div id="screen-result" class="screen">
+        <div id="match-status" class="match-banner"></div>
+
+        <div class="compare-box">
+          <div class="compare-label">🙋‍♂️ 나의 작전 선택</div>
+          <div class="compare-choice" id="my-choice-title" style="color: #60A5FA;"></div>
+          <div class="analysis-text" id="my-choice-analysis"></div>
+        </div>
+
+        <div class="compare-box" style="border-color: var(--primary);">
+          <div class="compare-label">👔 실제 감독의 선택 & 경기 결과</div>
+          <div class="compare-choice" id="real-coach-title" style="color: var(--primary);"></div>
+          <div class="analysis-text" id="real-coach-analysis"></div>
+        </div>
+
+        <button class="btn-primary" id="next-btn" onclick="nextScenario()">다음 경기 상황으로 이동 →</button>
+      </div>
+
+      <!-- 화면 3: 내 감독 프로필 & 랭킹 -->
+      <div id="screen-profile" class="screen">
+        <div class="profile-card">
+          <div class="coach-type-badge">MY COACH PROFILE</div>
+          <div class="coach-type-title" id="coach-title">분석 대기중</div>
+          <div class="coach-type-desc" id="coach-desc">
+            경기 상황에 참여하여 나만의 감독 성향을 분석해보세요!
+          </div>
+
+          <div class="stat-bar-group">
+            <div class="stat-item">
+              <div class="stat-header">
+                <span>🔥 공격적 승부사 성향</span>
+                <span id="stat-offense">50%</span>
+              </div>
+              <div class="bar-bg"><div class="bar-fill" id="bar-offense" style="width: 50%;"></div></div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-header">
+                <span>🛡️ 안정적 운영 성향</span>
+                <span id="stat-stable">50%</span>
+              </div>
+              <div class="bar-bg"><div class="bar-fill" id="bar-stable" style="width: 50%; background-color: #3B82F6;"></div></div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-header">
+                <span>🎯 실제 감독 싱크로율</span>
+                <span id="stat-sync">0%</span>
+              </div>
+              <div class="bar-bg"><div class="bar-fill" id="bar-sync" style="width: 0%; background-color: var(--accent-green);"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-title">🏆 오늘 경기 관람객 참여 랭킹</div>
+        <div class="ranking-list">
+          <div class="rank-item">
+            <div><span class="rank-num">1</span> 세이커스찐팬</div>
+            <div style="color: var(--accent-gold); font-weight: 700;">450 P</div>
+          </div>
+          <div class="rank-item">
+            <div><span class="rank-num">2</span> 창원불꽃슈터</div>
+            <div style="color: var(--accent-gold); font-weight: 700;">400 P</div>
+          </div>
+          <div class="rank-item rank-me">
+            <div><span class="rank-num">MY</span> 나 (참여 관람객)</div>
+            <div style="color: var(--primary); font-weight: 900;" id="my-points">0 P</div>
+          </div>
+          <div class="rank-item">
+            <div><span class="rank-num">4</span> 농구입문자</div>
+            <div style="color: var(--text-sub);">150 P</div>
+          </div>
+        </div>
+
+        <button class="btn-primary" style="background-color: #2C313C;" onclick="resetGame()">처음부터 다시 체험하기 ↺</button>
+      </div>
+    </main>
+
+    <!-- 하단 네비게이션 -->
+    <nav>
+      <button class="nav-btn active" id="nav-play" onclick="switchTab('play')">
+        <span class="nav-icon">📋</span>
+        <span>작전 지시</span>
+      </button>
+      <button class="nav-btn" id="nav-profile" onclick="switchTab('profile')">
+        <span class="nav-icon">📊</span>
+        <span>내 감독 프로필</span>
+      </button>
+    </nav>
+  </div>
+
+  <script>
+    const scenarios = [
+      {
+        quarter: "4쿼터 종료 30초 전 · 상황 1/3",
+        scoreLG: 78,
+        scoreOpp: 80,
+        oppName: "원정팀",
+        desc: "LG 세이커스가 2점 뒤지고 있는 공격권 상황입니다. 남은 작전 타임은 1개이며, 상대 수비는 페인트존(골밑)을 강하게 압박하고 있습니다.",
+        realCoachIndex: 2,
+        realCoachTitle: "작전 타임 요청 후 패턴 플레이 정비",
+        realCoachResult: "감독은 흥분된 코트 분위기를 가라앉히기 위해 작전 타임을 불렀습니다. 이후 스크린 플레이를 통해 외곽 오픈 찬스를 만들었고, 깔끔한 3점 슛이 림을 가르며 81:80 역전에 성공했습니다!",
+        options: [
+          {
+            tag: "과감한 한 방",
+            title: "3점 슛을 시도해 단숨에 역전하기",
+            sub: "외곽 슈터에게 공을 빼주어 역전 3점포를 노립니다.",
+            type: "offense",
+            analysis: "성공 시 단숨에 경기를 뒤집을 수 있는 짜릿한 선택입니다. 다만 수비가 정돈되지 않은 상태에서 급하게 던지면 리바운드를 뺏길 위험이 있습니다."
+          },
+          {
+            tag: "확실한 득점",
+            title: "2점 슛 돌파로 안전하게 동점 만들기",
+            sub: "골밑 돌파나 미들슛으로 연장전까지 바라봅니다.",
+            type: "stable",
+            analysis: "성공 확률이 높은 안정적인 선택입니다. 하지만 상대가 이미 골밑 수비를 좁히고 있어 돌파 공간이 좁고, 동점을 만들어도 상대에게 마지막 공격권이 넘어갑니다."
+          },
+          {
+            tag: "전술적 승부수",
+            title: "작전 타임을 요청하고 공격 전술 정비",
+            sub: "경기를 잠시 끊고 맞춤 세트 플레이를 지시합니다.",
+            type: "stable",
+            analysis: "초보 관람객도 이해하기 쉬운 정석적인 판단입니다. 남은 시간과 상대 수비 대형을 확인한 뒤 가장 확률 높은 슛 찬스를 설계할 수 있습니다."
+          }
+        ]
+      },
+      {
+        quarter: "3쿼터 종료 2분 10초 전 · 상황 2/3",
+        scoreLG: 54,
+        scoreOpp: 62,
+        oppName: "원정팀",
+        desc: "상대 팀의 연속 득점으로 점수 차가 8점까지 벌어졌습니다. 주전 가드의 체력이 떨어져 실책이 나오기 시작한 시점입니다.",
+        realCoachIndex: 1,
+        realCoachTitle: "식스맨 투입 및 전면 강압 수비 전환",
+        realCoachResult: "감독은 지친 주전 대신 활동량이 뛰어난 백업 가드를 투입해 상대 볼 핸들러를 강하게 압박했습니다. 이 전략이 적중하며 가로채기 2개를 성공시켜 3쿼터를 2점 차까지 좁히며 마쳤습니다!",
+        options: [
+          {
+            tag: "화력 맞불",
+            title: "주전 에이스 중심의 빠른 속공 지시",
+            sub: "템포를 끌어올려 빠른 공격으로 점수 차를 좁힙니다.",
+            type: "offense",
+            analysis: "공격적인 선택이지만, 이미 주전 선수들의 체력이 저하된 상태라 무리한 공격은 오히려 상대에게 역습 빌미를 줄 수 있습니다."
+          },
+          {
+            tag: "분위기 반전",
+            title: "선수 교체(식스맨 투입) 및 강한 압박 수비",
+            sub: "에너지가 넘치는 벤치 멤버를 넣어 수비부터 다집니다.",
+            type: "stable",
+            analysis: "흐름이 넘어갔을 때 가장 효과적인 카드입니다. 새 선수의 활동량으로 상대의 실책을 유도해 경기 분위기를 바꿀 수 있습니다."
+          },
+          {
+            tag: "골밑 집중",
+            title: "외국인 센터 중심의 포스트업 공격",
+            sub: "높이의 우위를 살려 골밑에서 확실한 득점을 노립니다.",
+            type: "stable",
+            analysis: "확실한 득점 루트지만, 8점 차를 좁히기에는 공격 시간이 다소 오래 걸릴 수 있는 전략입니다."
+          }
+        ]
+      },
+      {
+        quarter: "4쿼터 종료 1분 15초 전 · 상황 3/3",
+        scoreLG: 85,
+        scoreOpp: 82,
+        oppName: "원정팀",
+        desc: "LG 세이커스가 3점 앞선 리드 상황! 상대 팀은 동점을 만들기 위해 3점 슈터들을 외곽에 배치하고 있습니다.",
+        realCoachIndex: 0,
+        realCoachTitle: "외곽 3점 슛 원천 봉쇄 (스위치 디펜스)",
+        realCoachResult: "감독은 2점을 주더라도 3점은 절대 허용하지 않는 수비 전술을 지시했습니다. 상대는 외곽에서 공만 돌리다 샷클락(24초)에 걸렸고, LG 세이커스가 승리를 지켜냈습니다!",
+        options: [
+          {
+            tag: "외곽 봉쇄",
+            title: "3점 라인 밖까지 바짝 붙는 외곽 집중 수비",
+            sub: "2점을 내주더라도 동점 3점 슛은 절대 막아냅니다.",
+            type: "stable",
+            analysis: "3점 리드 상황에서 가장 교과서적인 승리 공식입니다. 상대가 가장 원하는 3점 찬스를 지워버리는 영리한 수비 전술입니다."
+          },
+          {
+            tag: "역습 노림수",
+            title: "패스 길목을 노리는 과감한 스틸 시도",
+            sub: "공을 가로채서 쐐기 득점을 노립니다.",
+            type: "offense",
+            analysis: "성공하면 경기를 바로 끝낼 수 있지만, 스틸에 실패할 경우 수비 숫자가 부족해져 노마크 3점 슛을 허용할 위험이 큽니다."
+          },
+          {
+            tag: "지역 방어",
+            title: "골밑을 지키는 2-3 지역 방어(존 디펜스)",
+            sub: "페인트존을 겹겹이 쌓아 골밑 돌파를 막습니다.",
+            type: "stable",
+            analysis: "골밑 수비에는 유리하지만, 외곽 3점 슛 공간이 넓어져 3점 리드를 지키는 상황에서는 다소 위험한 선택입니다."
+          }
+        ]
+      }
+    ];
+
+    let currentIdx = 0;
+    let points = 0;
+    let syncCount = 0;
+    let offenseCount = 0;
+    let stableCount = 0;
+
+    function renderScenario() {
+      const s = scenarios[currentIdx];
+      document.getElementById("q-info").innerText = s.quarter;
+      document.getElementById("score-lg").innerText = s.scoreLG;
+      document.getElementById("score-opp").innerText = s.scoreOpp;
+      document.getElementById("opp-name").innerText = s.oppName;
+      document.getElementById("sit-desc").innerText = s.desc;
+
+      const list = document.getElementById("tactic-options");
+      list.innerHTML = "";
+
+      s.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "tactic-btn";
+        btn.innerHTML = `
+          <span class="tactic-tag">${opt.tag}</span>
+          <span class="tactic-title">${opt.title}</span>
+          <span class="tactic-sub">${opt.sub}</span>
+        `;
+        btn.onclick = () => selectOption(idx);
+        list.appendChild(btn);
+      });
+    }
+
+    function selectOption(choiceIdx) {
+      const s = scenarios[currentIdx];
+      const chosen = s.options[choiceIdx];
+      const isMatch = choiceIdx === s.realCoachIndex;
+
+      points += isMatch ? 150 : 100;
+      if (isMatch) syncCount++;
+      if (chosen.type === "offense") offenseCount++;
+      else stableCount++;
+
+      const banner = document.getElementById("match-status");
+      if (isMatch) {
+        banner.className = "match-banner match-success";
+        banner.innerText = "🎯 실제 감독과 작전이 일치했습니다! (+150 P)";
+      } else {
+        banner.className = "match-banner match-diff";
+        banner.innerText = "💡 감독과는 다른 나만의 전술을 선택했습니다! (+100 P)";
+      }
+
+      document.getElementById("my-choice-title").innerText = chosen.title;
+      document.getElementById("my-choice-analysis").innerText = chosen.analysis;
+      document.getElementById("real-coach-title").innerText = s.realCoachTitle;
+      document.getElementById("real-coach-analysis").innerText = s.realCoachResult;
+
+      const nextBtn = document.getElementById("next-btn");
+      if (currentIdx < scenarios.length - 1) {
+        nextBtn.innerText = "다음 경기 상황으로 이동 →";
+      } else {
+        nextBtn.innerText = "내 감독 프로필 & 랭킹 확인하기 🏆";
+      }
+
+      showScreen("result");
+    }
+
+    function nextScenario() {
+      if (currentIdx < scenarios.length - 1) {
+        currentIdx++;
+        renderScenario();
+        showScreen("play");
+      } else {
+        updateProfile();
+        switchTab("profile");
+      }
+    }
+
+    function updateProfile() {
+      const total = offenseCount + stableCount;
+const offensePct = total === 0 ? 50 : Math.round((offenseCount / total) * 100);
+const stablePct = 100 - offensePct;
+const syncPct = total === 0 ? 0 : Math.round((syncCount / total) * 100);
+document.getElementById("stat-offense").innerText = offensePct + "%";
+document.getElementById("bar-offense").style.width = offensePct + "%";
+document.getElementById("stat-stable").innerText = stablePct + "%";
+document.getElementById("bar-stable").style.width = stablePct + "%";
+document.getElementById("stat-sync").innerText = syncPct + "%";
+document.getElementById("bar-sync").style.width = syncPct + "%";
+document.getElementById("my-points").innerText = points + " P";
+const titleEl = document.getElementById("coach-title");
+const descEl = document.getElementById("coach-desc");
+if (total === 0) {
+titleEl.innerText = "전술 분석 대기중";
+descEl.innerText = "작전 지시 탭에서 경기 상황에 참여해 보세요!";
+} else if (syncPct >= 66) {
+titleEl.innerText = "🏆 세이커스 명장 도플갱어 감독";
+descEl.innerText = "실제 감독과 경기 흐름을 읽는 눈이 거의 같습니다! 위기 순간마다 가장 확률 높은 승부수를 던지는 전략가형 감독입니다.";
+} else if (offensePct > stablePct) {
+titleEl.innerText = "🔥 화끈한 공격 농구 승부사 감독";
+descEl.innerText = "수비보다는 화끈한 득점과 과감한 승부수를 선호합니다! 코트의 분위기를 단숨에 뒤집는 역전 드라마를 즐기는 스타일입니다.";
+} else {
+titleEl.innerText = "🛡️ 치밀한 데이터 & 수비 지략가 감독";
+descEl.innerText = "무리한 모험보다는 흐름을 끊고 확률 높은 플레이를 설계합니다. 탄탄한 수비와 조직력으로 승리를 지키는 안정형 감독입니다.";
+}
+}
+function showScreen(name) {
+document.querySelectorAll(".screen").forEach(el => el.classList.remove("active"));
+document.getElementById("screen-" + name).classList.add("active");
+window.scrollTo(0, 0);
+}
+function switchTab(tab) {
+document.querySelectorAll(".nav-btn").forEach(btn => btn.classList.remove("active"));
+document.getElementById("nav-" + tab).classList.add("active");
+if (tab === "profile") {
+updateProfile();
+}
+showScreen(tab);
+}
+function resetGame() {
+currentIdx = 0;
+points = 0;
+syncCount = 0;
+offenseCount = 0;
+stableCount = 0;
+renderScenario();
+switchTab("play");
+}
+renderScenario();
+      </script>
+</body>
+</html>
